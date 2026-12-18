@@ -1,4 +1,4 @@
-﻿import React, {useEffect, useState} from 'react'
+import React, {useEffect, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {ChevronRight, Printer, ShoppingBasket} from 'lucide-react'
@@ -8,6 +8,7 @@ import {Revenue} from './Revenue'
 import {Cart, Header, Menu, Editor, PlatePicker, DiscountEditor, HistoryPage, Receipt, Dialog, ErrorText, units, count, pages} from './ui'
 import {total, money, lineKey, servings, billTotals} from '../../shared/billing.js'
 import {shopName} from '../../shared/brand.js'
+import {printThermal, connectPrinter} from './printer.js'
 
 const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
@@ -131,7 +132,8 @@ function App(){
         setModal({bill,saved:true})
         setBusy(false)
       })
-      window.print()
+      const printed = await printThermal(bill)
+      if (!printed) setError('Connect the printer')
     } catch(e){
       if(e.status===409) await load()
       setError(e.message)
@@ -176,7 +178,19 @@ function App(){
     {modal?.bill && <>
       <Dialog title={modal.saved?'Bill saved':'Bill details'} close={close}>
         <Receipt bill={modal.bill}/>
-        <footer><button className="secondary" onClick={()=>window.print()}><Printer/>Reprint</button>
+        <footer><button className="secondary" onClick={async()=>{
+          try {
+            const printed = await printThermal(modal.bill)
+            if (!printed) setError('Connect the printer')
+          } catch (e) { setError(e.message) }
+        }}><Printer/>Reprint</button>
+        <button className="secondary" onClick={async()=>{
+          try {
+            await connectPrinter()
+            setError('')
+            await printThermal(modal.bill)
+          } catch (e) { setError(e.message) }
+        }}>Connect Printer</button>
           <button className="primary" onClick={close}>{modal.saved?'New Bill':'Done'}</button></footer>
       </Dialog>
       <div className="print-only"><Receipt bill={modal.bill}/></div>
