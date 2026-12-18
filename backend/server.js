@@ -6,10 +6,14 @@ import {api} from './billing.js'
 import {check} from './validation.js'
 import {billingIsRunning} from './instance.js'
 import {maxImageBytes} from '../shared/billing.js'
+import {shopName} from '../shared/brand.js'
 
 const pool = database()
 const port = Number(process.env.PORT || 3000)
-const address = 'http://127.0.0.1:' + port + '/'
+const hostBind = process.env.HOST || '0.0.0.0'
+const allowedOrigins = (process.env.ALLOWED_ORIGIN || 'https://billng-software-frontend.onrender.com').split(',').map(s => s.trim()).filter(Boolean)
+const allowedHosts = ['localhost:' + port, '127.0.0.1:' + port]
+if (process.env.RENDER_EXTERNAL_HOSTNAME) allowedHosts.push(process.env.RENDER_EXTERNAL_HOSTNAME)
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'}
 let ready
 function connect() {
@@ -21,12 +25,23 @@ const server = createServer(async (req,res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Type','application/json')
+  const origin = req.headers.origin
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  }
+  if (req.method === 'OPTIONS') {
+    res.statusCode = 204
+    res.end()
+    return
+  }
   try {
     const host = req.headers.host
-    check(['localhost:'+port,'127.0.0.1:'+port].includes(host), 'Unknown host.',403)
+    check(allowedHosts.includes(host), 'Unknown host.',403)
     const url = new URL(req.url,'http://'+host)
     if (url.pathname.startsWith('/api/')) {
-      check(!req.headers.origin || req.headers.origin === 'http://'+host, 'Invalid origin.',403)
+      check(!origin || origin === 'http://'+host || allowedOrigins.includes(origin), 'Invalid origin.',403)
       let body = {}
       if (req.method !== 'GET') {
         check(req.headers['content-type'] === 'application/json','Expected JSON.',415)
@@ -69,7 +84,7 @@ server.once('error', async error => {
   await pool.end()
   if (error.code === 'EADDRINUSE') {
     if (await billingIsRunning(address)) {
-      console.log('Vinayaka Tifins is already running at ' + address)
+      console.log(shopName + ' is already running at ' + address)
       return
     }
     console.error('Port ' + port + ' is busy. Close the app using it or set PORT to a free port before starting billing.')
@@ -79,7 +94,7 @@ server.once('error', async error => {
   process.exitCode = 1
 })
 
-server.listen(port,'127.0.0.1', () => {
-  console.log('Vinayaka Tifins at ' + address)
+server.listen(port, hostBind, () => {
+  console.log(shopName + ' at http://' + hostBind + ':' + port + '/')
   connect().catch(error => console.error('Database unavailable',error.code))
 })
