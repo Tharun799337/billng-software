@@ -283,7 +283,7 @@ td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}
   .cart .empty{min-height:145px;padding-bottom:0}
   .empty .basket{width:88px;margin:0}
 }
-@page{margin:3mm}
+@page{size:80mm auto;margin:3mm}
 @media print{
   html,body{background:white!important;overflow:visible!important}
   #root>*:not(.print-only),dialog[open],dialog::backdrop{display:none!important;background:transparent}
