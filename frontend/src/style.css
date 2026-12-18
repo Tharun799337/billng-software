@@ -30,7 +30,12 @@ header{background:white;border-bottom:1px solid var(--border);position:sticky;to
 .head,.brand,nav,.clock,.clock span,.toolbar,.search,.cart-top,.cart-top h2,.total,.payment,.dialog-title,footer{display:flex;align-items:center}
 .head{height:calc(var(--top) - 1px);justify-content:space-between;gap:15px}
 .brand{font-size:clamp(21px,1.72vw,28px);font-weight:800;letter-spacing:-.05em;gap:12px;white-space:nowrap}
-.brand img{width:44px}
+.brand img{width:54px;height:auto}
+.brand-copy{line-height:1.12}
+.tagline{margin-top:4px;font-size:13px;line-height:1.25;letter-spacing:0;font-weight:500}
+.tagline strong{letter-spacing:-.01em}
+.brand .tagline{color:#695044}
+.brand .tagline strong{color:#a83413}
 nav{gap:6px}
 nav button{height:44px;color:#60626d;padding:0 clamp(12px,1.3vw,24px);border-radius:11px}
 nav button:hover,.icon:hover{background:#f6f6f8}
@@ -166,7 +171,9 @@ footer{gap:10px;justify-content:end;margin-top:24px}
 .error{display:flex;align-items:center;gap:8px;font-size:14px;text-align:left;color:#a72c1b;background:#fff1eb;border-radius:10px;padding:10px;margin:10px 0}
 .toast{background:#282931;color:white;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:13px 20px;border-radius:12px;z-index:10;text-align:center;box-shadow:0 4px 12px #25252515}
 .receipt{border:1px dashed #ccc;padding:18px;text-align:center;color:black;font-size:13px}
-.receipt h2{margin-bottom:6px}
+.receipt-brand{margin-bottom:11px;break-inside:avoid}
+.receipt-brand img{display:block;width:44px;height:auto;margin:0 auto 4px}
+.receipt-brand .tagline{font-size:12px}
 table{width:100%;border-collapse:collapse;margin:12px 0;border-block:1px dashed #888}
 td,th{text-align:right;padding:6px 2px;vertical-align:top}
 td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}
@@ -189,7 +196,8 @@ td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}
   .head{gap:8px}
   nav{gap:2px}
   nav button{padding:0 10px;font-size:14px;gap:6px}
-  .brand img{width:37px}
+  .brand img{width:45px}
+  .brand .tagline{font-size:11px}
   .brand{font-size:20px;gap:8px}
   .filters button{font-size:13px;padding-inline:12px;gap:6px}
   .food-grid{gap:12px}
@@ -200,6 +208,10 @@ td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}
   .billing{grid-template-columns:minmax(0,1fr) 325px}
   .cart{--inside:15px}
   .line{gap:8px}
+}
+@media(min-width:721px) and (max-width:960px){
+  .clock{display:none}
+  nav button{padding-inline:7px}
 }
 @media(max-width:880px){
   .clock{display:none}
@@ -253,11 +265,17 @@ td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}
 @media(max-width:380px){
   nav button{font-size:12px;padding:0 5px}
   .brand{font-size:18px}
+  .brand img{width:39px}
+  .brand .tagline{font-size:10.5px}
   .food strong{font-size:14px}
   .cart.open{--inside:12px}
   .cart-top{gap:4px}
   .edit-row .description strong{font-size:14px}
   footer{flex-wrap:wrap}
+}
+@media(max-width:342px){
+  .clock span:first-child{display:none}
+  .clock{font-size:11px}
 }
 @media(max-height:670px){
   .cart-top,.summary{padding-block:12px}
@@ -272,6 +290,8 @@ td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}
   .print-only{display:block}
   .receipt{font:10pt Arial,sans-serif;width:100%;max-width:72mm;margin:auto;padding:0;border:0}
   .receipt h2{font-size:15pt}
+  .receipt-brand img{width:11mm;filter:brightness(0)}
+  .receipt-brand .tagline{font-size:9pt}
   .receipt table{font-size:9pt}
   .receipt-total,tr{break-inside:avoid}
   td,th{padding:4px 1px}
