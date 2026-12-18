@@ -7,11 +7,14 @@ import './style.css'
 import {Revenue} from './Revenue'
 import {Cart, Header, Menu, Editor, PlatePicker, DiscountEditor, HistoryPage, Receipt, Dialog, ErrorText, units, count, pages} from './ui'
 import {total, money, lineKey, servings, billTotals} from '../../shared/billing.js'
+import {shopName} from '../../shared/brand.js'
+
+const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 async function request(path, method='GET', body) {
   let res
   try {
-    res = await fetch('/api'+path, {
+    res = await fetch(apiBase + '/api' + path, {
       method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(body),
       signal: AbortSignal.timeout(30000)
     })
@@ -92,7 +95,7 @@ function App(){
     if(busy)return
     setMobileCart(false)
     setPage(i)
-    document.title='Vinayaka Tifins · '+pages[i]
+    document.title=shopName+' · '+pages[i]
     window.scrollTo(0,0)
   }
   function change(item,delta){

@@ -1,4 +1,5 @@
 import React, {useEffect, useState, useRef} from 'react'
+import {shopName, logoUrl} from '../../shared/brand.js'
 import {Banknote, CalendarDays, BadgePercent, CheckCircle2, Clock3, Coffee, CookingPot, Grid2x2, ChartNoAxesCombined,
   History, ImagePlus, Minus, Pencil, Plus, Printer, QrCode, ReceiptText, Search, Soup, Trash2,
   Utensils, UtensilsCrossed, X, ArrowLeft, ChevronRight, CircleAlert, Ellipsis} from 'lucide-react'
@@ -22,9 +23,20 @@ function Clock() {
   return <div className="clock"><span><CalendarDays/>{date(now)}</span><span><Clock3/>{time(now)}</span></div>
 }
 
+function ShopBrand({receipt=false}) {
+  const Title = receipt?'h2':'span'
+  return <div className={receipt?'receipt-brand':'brand'}>
+    <img src={logoUrl} alt="Lord Vinayaka" width="52" height="52"/>
+    <div className="brand-copy">
+      <Title>{shopName}</Title>
+      <div className="tagline">Authentic <strong>Godavari-style tiffins</strong></div>
+    </div>
+  </div>
+}
+
 export function Header({page,navigate}) {
   return <header><div className="wrap head">
-    <div className="brand"><img src="/logo.svg" alt=""/>Vinayaka Tifins</div>
+    <ShopBrand/>
     <nav>{[ReceiptText, UtensilsCrossed, History, ChartNoAxesCombined].map((Icon,i)=>
       <button key={i} aria-current={page===i?'page':undefined} onClick={()=>navigate(i)}><Icon/>{pages[i]}</button>
     )}</nav>
@@ -41,7 +53,7 @@ function Dosa() {
 const categoryIcons = {'All Items': Grid2x2,Tiffins:CookingPot,Dosas:Dosa,Rice:Soup,Beverages:Coffee,Other:Ellipsis}
 
 function imageSource(item) {
-  if (item.imageKey) return '/api/images/'+item.imageKey
+  if (item.imageKey) return (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api/images/' + item.imageKey
   return item.photo ? '/food/'+item.photo+'.webp' : null
 }
 
@@ -363,7 +375,7 @@ export function HistoryPage({request,view}) {
 
 export function Receipt({bill}) {
   return <article className="receipt">
-    <h2>Vinayaka Tifins</h2>
+    <ShopBrand receipt/>
     <div>Bill {number(bill.id)} · {date(bill.created)} · {time(bill.created)}</div>
     <table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
       <tbody>{bill.lines.map(l=><tr key={lineKey(l)}><td>{l.name}
