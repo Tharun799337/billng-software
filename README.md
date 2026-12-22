@@ -15,7 +15,7 @@ On Windows, double-click **Start Billing.cmd**. The launcher starts the app if n
 
 ## Customer menu QR
 
-Open **Manage Menu** and select **Menu QR**. Download the SVG and print it for the counter or dining area. It links to a read-only menu page that loads active items and prices from the database each time it opens, so the QR stays the same when the menu changes. Generate it while using the public website address; a QR made from `localhost` only works on that computer. Set `VITE_PUBLIC_MENU_URL` at build time if the QR should use a different public website address.
+Open **Manage Menu** and select **Menu QR**. Download the SVG and print it for the counter or dining area. It links to a read-only menu page that loads active items, prices, and availability from the database, so the same QR stays current when the menu changes. Use the **Available** or **Unavailable** control on an item in Manage Menu; unavailable items cannot be sold and show as unavailable on the customer menu. The customer menu can also be printed. Generate the QR from the public website address; a QR made from `localhost` only works on that computer. Set `VITE_PUBLIC_MENU_URL` at build time to use a different public website address.
 
 ## Revenue and expenses
 

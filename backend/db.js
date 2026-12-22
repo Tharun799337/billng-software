@@ -36,7 +36,8 @@ export async function initialize(pool) {
         ADD COLUMN IF NOT EXISTS half_pieces integer,
         ADD COLUMN IF NOT EXISTS half_price integer,
         ADD COLUMN IF NOT EXISTS image_key text,
-        ADD COLUMN IF NOT EXISTS image_data bytea;
+        ADD COLUMN IF NOT EXISTS image_data bytea,
+        ADD COLUMN IF NOT EXISTS available boolean NOT NULL DEFAULT true;
       CREATE UNIQUE INDEX IF NOT EXISTS unique_active_name ON vinayaka_tifins.items(lower(name)) WHERE active;
       CREATE TABLE IF NOT EXISTS vinayaka_tifins.bills (
         id serial PRIMARY KEY, token uuid UNIQUE NOT NULL, created timestamptz NOT NULL DEFAULT now(),

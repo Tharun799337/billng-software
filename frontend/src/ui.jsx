@@ -80,7 +80,7 @@ export function PlatePicker({item, close, select}) {
   </Dialog>
 }
 
-export function Menu({manage, menu, lines, add, edit, openQr}) {
+export function Menu({manage, menu, lines, add, edit, openQr, toggleAvailability, availabilityBusy}) {
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState('All Items')
   const search = useRef()
@@ -119,15 +119,22 @@ export function Menu({manage, menu, lines, add, edit, openQr}) {
     <div className={manage?'edit-list':'food-grid'}>{items.map(item=>{
       const qty = count(lines.filter(l=>l.id===item.id))
       const price = item.fullPieces ? 'From '+money(Math.min(item.price,item.halfPrice)) : money(item.price)
-      return <button type="button" key={item.id} className={manage?'edit-row':'food'+(qty?' chosen':'')}
-        onClick={()=>manage?edit(item):add(item)} aria-label={(manage?'Edit ':'Add ')+item.name+' '+price}>
+      if(manage) return <div className="edit-row" key={item.id}>
+        <button type="button" className="edit-entry" onClick={()=>edit(item)} aria-label={'Edit '+item.name}>
+          <Picture item={item}/>
+          <span className="description"><strong>{item.name}</strong><small>{item.category}</small></span>
+          {item.fullPieces ? <span className="plate-prices"><b>Full {money(item.price)}</b><b>Half {money(item.halfPrice)}</b></span> : <b>{price}</b>}
+          <span className="action"><Pencil/></span>
+        </button>
+        <button type="button" disabled={availabilityBusy} className={'availability-toggle '+(item.available===false?'unavailable':'available')}
+          onClick={()=>toggleAvailability(item)}>{item.available===false?'Unavailable':'Available'}</button>
+      </div>
+      return <button type="button" key={item.id} className={'food'+(qty?' chosen':'')} disabled={item.available===false}
+        onClick={()=>add(item)} aria-label={(item.available===false?'Unavailable ':'Add ')+item.name+' '+price}>
         <Picture item={item}/>
-        {!manage && qty>0 && <span className="qty">{qty}</span>}
-        <span className="description"><strong>{item.name}</strong>{manage?<small>{item.category}</small>:<b>{price}</b>}</span>
-        {manage && (item.fullPieces ? <span className="plate-prices">
-          <b>Full {money(item.price)}</b><b>Half {money(item.halfPrice)}</b>
-        </span> : <b>{price}</b>)}
-        <span className="action">{manage?<Pencil/>:<Plus/>}</span>
+        {qty>0 && <span className="qty">{qty}</span>}
+        <span className="description"><strong>{item.name}</strong>{item.available===false?<b className="unavailable-label">Unavailable</b>:<b>{price}</b>}</span>
+        <span className="action"><Plus/></span>
       </button>
     })}</div>
   </section>
@@ -144,7 +151,10 @@ export function CustomerMenu({menu,error,retry}) {
     <main className="wrap customer-menu">
       <div className="toolbar customer-toolbar">
         <div><h1>Our Menu</h1><p>Freshly prepared tiffins, dosas and more.</p></div>
-        <label className="search"><Search/><input type="search" placeholder="Search menu..." aria-label="Search menu" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+        <div className="customer-menu-actions">
+          <label className="search"><Search/><input type="search" placeholder="Search menu..." aria-label="Search menu" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+          <button className="secondary" onClick={()=>window.print()}><Printer/>Print Menu</button>
+        </div>
       </div>
       {menu && <div className="filters">{filters.map(c=>{
         const Icon = categoryIcons[c]
@@ -157,11 +167,26 @@ export function CustomerMenu({menu,error,retry}) {
         const price = item.fullPieces ? 'From '+money(Math.min(item.price,item.halfPrice)) : money(item.price)
         return <article className="food customer-food" key={item.id}>
           <Picture item={item}/>
-          <span className="description"><strong>{item.name}</strong><small>{item.category}</small>{item.fullPieces ? <span className="customer-plate-prices"><b>Full {money(item.price)}</b><b>Half {money(item.halfPrice)}</b></span> : <b>{price}</b>}</span>
+          <span className="description"><strong>{item.name}</strong><small>{item.category}</small>
+            <span className={'availability-label '+(item.available===false?'unavailable':'available')}>{item.available===false?'Unavailable':'Available'}</span>
+            {item.available!==false && <b>{price}</b>}
+            {item.fullPieces && item.available!==false && <span className="customer-plate-prices"><b>Full {money(item.price)}</b><b>Half {money(item.halfPrice)}</b></span>}
+          </span>
         </article>
       })}</div>}
       <p className="customer-updated">Prices and availability are from our current menu.</p>
     </main>
+    {menu && <section className="menu-print-only">
+      <ShopBrand/>
+      <h1>Menu</h1>
+      <div className="menu-print-list">{menu.map(item=>{
+        const price=item.fullPieces?'Full '+money(item.price)+' / Half '+money(item.halfPrice):money(item.price)
+        return <article className="menu-print-item" key={item.id}>
+          <div><strong>{item.name}</strong><small>{item.category}</small><small className={item.available===false?'unavailable-label':'available-label'}>{item.available===false?'Unavailable':'Available'}</small></div>
+          <span className={item.available===false?'unavailable-label':''}>{item.available===false?'Unavailable':price}</span>
+        </article>
+      })}</div>
+    </section>}
   </>
 }
 

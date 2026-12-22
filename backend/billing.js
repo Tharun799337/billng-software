@@ -3,7 +3,7 @@ import {prepareImage} from './images.js'
 import {report, expense} from './revenue.js'
 import {check, validToken} from './validation.js'
 
-const itemFields = 'id,name,category,price,photo,image_key AS "imageKey",full_pieces AS "fullPieces",half_pieces AS "halfPieces",half_price AS "halfPrice"'
+const itemFields = 'id,name,category,price,photo,image_key AS "imageKey",full_pieces AS "fullPieces",half_pieces AS "halfPieces",half_price AS "halfPrice",available'
 const validPrice = value => Number.isInteger(value) && value > 0 && value <= 9999999
 const validPieces = value => Number.isInteger(value) && value > 0 && value <= 999
 
@@ -53,7 +53,7 @@ export async function saveBill(pool, input) {
         (CASE WHEN i.full_pieces IS NOT NULL THEN 'full' END, i.full_pieces, i.price),
         ('half', i.half_pieces, i.half_price)
       ) AS serving(plate, pieces, price)
-      WHERE i.active AND i.name = line->>'name' AND to_jsonb(serving.price) = line->'price'
+      WHERE i.active AND i.available AND i.name = line->>'name' AND to_jsonb(serving.price) = line->'price'
         AND serving.plate IS NOT DISTINCT FROM (line->>'plate')
         AND serving.pieces IS NOT DISTINCT FROM (line->>'pieces')::int
       FOR SHARE OF i
@@ -93,6 +93,14 @@ export async function api(pool, method, url, input) {
     return (await pool.query(`INSERT INTO vinayaka_tifins.items
       (name,price,category,full_pieces,half_pieces,half_price,image_key,image_data)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${itemFields}`, values)).rows[0]
+  }
+  const availabilityPath = path.match(/^\/api\/items\/(\d+)\/availability$/)
+  if (availabilityPath && method === 'PATCH') {
+    check(typeof input.available === 'boolean', 'Choose whether this item is available.')
+    const result = await pool.query(`UPDATE vinayaka_tifins.items SET available=$1 WHERE id=$2 AND active RETURNING ${itemFields}`,
+      [input.available,availabilityPath[1]])
+    check(result.rowCount, 'This item is no longer on the menu.', 404)
+    return result.rows[0]
   }
   const match = path.match(/^\/api\/items\/(\d+)$/)
   if (match && ['PUT','DELETE'].includes(method)) {

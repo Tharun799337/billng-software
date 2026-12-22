@@ -40,10 +40,11 @@ function reconcile(draft, menu){
   let changed = false
   const lines = draft.lines.flatMap(line=>{
     const item=menu.find(i=>i.id===line.id)
+    if(item?.available===false) changed=true
     const serving = item && servings(item)[line.plate==='half'?1:0]
-    if (!serving || serving.price!==line.price || serving.name!==line.name ||
+    if (item?.available===false || !serving || serving.price!==line.price || serving.name!==line.name ||
         serving.plate!==line.plate || serving.pieces!==line.pieces) changed=true
-    return serving?[{...serving,qty:line.qty}]:[]
+    return serving&&item?.available!==false?[{...serving,qty:line.qty}]:[]
   })
   return changed ? {...draft, lines, token:crypto.randomUUID()} : draft
 }
@@ -56,6 +57,7 @@ function App(){
   const [mobileCart,setMobileCart]=useState(false)
   const [modal,setModal]=useState(null)
   const [busy,setBusy]=useState(false)
+  const [availabilityBusy,setAvailabilityBusy]=useState(false)
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
   const {lines,payment,discount}=draft
@@ -130,6 +132,19 @@ function App(){
     setModal(null)
     setNotice(!body?'Item removed':id?'Item updated':'Item added')
   }
+  async function toggleAvailability(item){
+    if(availabilityBusy)return
+    setAvailabilityBusy(true)
+    try {
+      const updated=await request('/items/'+item.id+'/availability','PATCH',{available:item.available===false})
+      sync(menu.map(entry=>entry.id===updated.id?updated:entry))
+      setNotice(updated.available?'Marked available':'Marked unavailable')
+    } catch(e) {
+      setNotice(e.message)
+    } finally {
+      setAvailabilityBusy(false)
+    }
+  }
   async function checkout(){
     if(!n||busy||modal||page!==0||!menu||totals.error)return
     setBusy(true)
@@ -169,7 +184,7 @@ function App(){
         page===2 ? <HistoryPage request={request} view={bill=>setModal({bill})}/> :
         !menu ? <div className="loading">{loadingError?<><ErrorText error={loadingError}/><button className="secondary" onClick={load}>Retry</button></>:'Loading menu…'}</div> :
         <Menu key={page} manage={page===1} menu={menu} lines={lines} add={add} edit={item=>setModal({item})}
-          openQr={()=>setModal({menuQr:true})}/>}
+          openQr={()=>setModal({menuQr:true})} toggleAvailability={toggleAvailability} availabilityBusy={availabilityBusy}/>}
       {page===0 && <>
         <Cart open={mobileCart} close={()=>setMobileCart(false)} lines={lines} payment={payment} busy={busy}
           totals={totals} discount={discount} editDiscount={()=>setModal({discount:true})} removeDiscount={()=>applyDiscount(null)}
