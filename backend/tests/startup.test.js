@@ -24,7 +24,7 @@ async function startOnBusyPort(t, html) {
 }
 
 test('a second start reports the existing billing URL and succeeds', async t => {
-  const result = await startOnBusyPort(t, '<title>Vinayaka Tifins · Billing</title>')
+  const result = await startOnBusyPort(t, '<title>Vinayaka Tiffins · Billing</title>')
   assert.equal(result.code, 0, result.stderr)
   assert.ok(result.stdout.includes('already running at http://127.0.0.1:' + result.port + '/'))
 })

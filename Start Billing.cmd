@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Vinayaka Tifins
+title Vinayaka Tiffins
 if not exist "backend\.env" (
   echo The database settings file backend\.env is missing.
   pause

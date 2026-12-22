@@ -1,4 +1,6 @@
-# Vinayaka Tifins
+# Vinayaka Tiffins
+
+Authentic **Godavari-style tiffins**
 
 On Windows, double-click **Start Billing.cmd**. The launcher starts the app if needed and opens [the billing counter](http://127.0.0.1:3000/). The site runs on this PC and needs internet access to Neon. The local server continues running when you close the browser.
 
@@ -7,8 +9,8 @@ On Windows, double-click **Start Billing.cmd**. The launcher starts the app if n
 1. Open **Manage Menu** and confirm the sample prices before the first sale. Select an item to edit its price, name or category. Use **Add Item** to create one. Removed items stay on earlier receipts.
 2. In **Billing**, click a dish to add one serving. Click again to add another. Use the minus button to reduce quantity or × to remove a line. Press / to search. Press Enter when there is one match to add it.
 3. Check the total and choose **Cash** or **UPI**. This records the payment method only. Confirm payment separately. Prices are final, with no additional charges or taxes calculated.
-4. **Print Bill** or F9 saves the sale and opens the print dialog. Choose your receipt printer, select the matching paper size, and disable browser headers and footers. The receipt is sized for 80 mm paper.
-5. Cancelling printing still leaves the sale saved. Use **Reprint** or **Bill History** for another copy. Click **New Bill** to continue.
+4. **Print Bill** or F9 saves the sale and sends the receipt straight to the Windows default printer. Set the receipt printer as the default printer and configure it for 80 mm paper before using the counter. The launcher uses Microsoft Edge or Google Chrome for silent printing.
+5. Use **Reprint** or **Bill History** to print another copy. Click **New Bill** to continue.
 6. An unfinished bill survives a refresh in the same tab. If a connection fails while saving, retry the unchanged bill. Check **Bill History** before recreating a sale.
 
 ## Revenue and expenses
