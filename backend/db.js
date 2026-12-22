@@ -52,6 +52,12 @@ export async function initialize(pool) {
         active boolean NOT NULL DEFAULT true, created timestamptz NOT NULL DEFAULT now()
       );
       CREATE INDEX IF NOT EXISTS expense_dates ON vinayaka_tifins.expenses(day) WHERE active;
+      CREATE TABLE IF NOT EXISTS vinayaka_tifins.app_state (
+        key text PRIMARY KEY, value boolean NOT NULL
+      );
+      INSERT INTO vinayaka_tifins.app_state(key,value)
+        SELECT 'starter_menu_seeded', EXISTS(SELECT 1 FROM vinayaka_tifins.items)
+        ON CONFLICT (key) DO NOTHING;
       DO $migration$
       BEGIN
         IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='vinayaka_tifins.bills'::regclass
@@ -65,9 +71,11 @@ export async function initialize(pool) {
       INSERT INTO vinayaka_tifins.items (name, price, category, photo)
       SELECT entry->>0, (entry->>1)::integer * 100, entry->>2, n
       FROM jsonb_array_elements($1) WITH ORDINALITY AS t(entry,n)
-      WHERE NOT EXISTS (SELECT FROM vinayaka_tifins.items)
+      WHERE NOT (SELECT value FROM vinayaka_tifins.app_state WHERE key='starter_menu_seeded')
+        AND NOT EXISTS (SELECT FROM vinayaka_tifins.items)
       ORDER BY n
     `, [JSON.stringify(starters)])
+    await client.query("UPDATE vinayaka_tifins.app_state SET value=true WHERE key='starter_menu_seeded'")
     await client.query('COMMIT')
   } catch (error) {
     await client.query('ROLLBACK')

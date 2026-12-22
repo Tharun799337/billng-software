@@ -59,4 +59,4 @@ Run `npm run dev` from the project root to build the frontend and start billing.
 
 You can also run `npm run build` and `npm start` separately. Run `npm test` to check billing calculations and startup behavior.
 
-The server listens on loopback only. Anyone using this PC can access billing and edit the menu. The database uses the separate `vinayaka_tifins` schema. Starter dishes are inserted only if the items table has never been populated. All prices and totals use integer paise.
+The server listens on loopback only. Anyone using this PC can access billing and edit the menu. The database uses the separate `vinayaka_tifins` schema. Starter dishes are inserted once for a new database and stay deleted if the menu is intentionally cleared later. All prices and totals use integer paise.
