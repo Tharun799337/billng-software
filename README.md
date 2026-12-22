@@ -13,6 +13,10 @@ On Windows, double-click **Start Billing.cmd**. The launcher starts the app if n
 5. Use **Reprint** or **Bill History** to print another copy. Click **New Bill** to continue.
 6. An unfinished bill survives a refresh in the same tab. If a connection fails while saving, retry the unchanged bill. Check **Bill History** before recreating a sale.
 
+## Customer menu QR
+
+Open **Manage Menu** and select **Menu QR**. Download the SVG and print it for the counter or dining area. It links to a read-only menu page that loads active items and prices from the database each time it opens, so the QR stays the same when the menu changes. Generate it while using the public website address; a QR made from `localhost` only works on that computer. Set `VITE_PUBLIC_MENU_URL` at build time if the QR should use a different public website address.
+
 ## Revenue and expenses
 
 Open **Revenue** to see today’s income, expenses and net income. Choose **Yesterday**, **Last 7 days** or **Custom dates** to view daily figures. Both dates are included. Each business day starts at midnight in India. Use the refresh icon to pick up changes made in another tab.

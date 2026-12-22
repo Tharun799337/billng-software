@@ -12,7 +12,7 @@ async function startOnBusyPort(t, html) {
   t.after(() => existing.close())
   const port = existing.address().port
   const child = spawn(process.execPath, [fileURLToPath(new URL('../server.js', import.meta.url))], {
-    env: {...process.env, PORT: String(port), DATABASE_URL: 'postgresql://localhost/test'},
+    env: {...process.env, PORT: String(port), HOST: '127.0.0.1', DATABASE_URL: 'postgresql://localhost/test'},
     windowsHide: true, timeout: 8000
   })
   let stdout = '', stderr = ''
@@ -24,7 +24,7 @@ async function startOnBusyPort(t, html) {
 }
 
 test('a second start reports the existing billing URL and succeeds', async t => {
-  const result = await startOnBusyPort(t, '<title>Vinayaka Tiffins · Billing</title>')
+  const result = await startOnBusyPort(t, '<title>Vigneswara Tiffins · Billing</title>')
   assert.equal(result.code, 0, result.stderr)
   assert.ok(result.stdout.includes('already running at http://127.0.0.1:' + result.port + '/'))
 })

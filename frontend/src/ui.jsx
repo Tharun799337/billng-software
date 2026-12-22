@@ -1,7 +1,8 @@
 import React, {useEffect, useState, useRef} from 'react'
+import {QRCodeSVG} from 'qrcode.react'
 import {shopName, logoUrl} from '../../shared/brand.js'
 import {Banknote, CalendarDays, BadgePercent, CheckCircle2, Clock3, Coffee, CookingPot, Grid2x2, ChartNoAxesCombined,
-  History, ImagePlus, Minus, Pencil, Plus, Printer, QrCode, ReceiptText, Search, Soup, Trash2,
+  History, ImagePlus, Minus, Pencil, Plus, Printer, QrCode, ReceiptText, Search, Soup, Trash2, Download, Copy,
   Utensils, UtensilsCrossed, X, ArrowLeft, ChevronRight, CircleAlert, Ellipsis} from 'lucide-react'
 import {categories, money, parsePrice, parseAmount, billTotals, lineKey, servings, imageTypes, maxImageBytes} from '../../shared/billing.js'
 
@@ -79,7 +80,7 @@ export function PlatePicker({item, close, select}) {
   </Dialog>
 }
 
-export function Menu({manage, menu, lines, add, edit}) {
+export function Menu({manage, menu, lines, add, edit, openQr}) {
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState('All Items')
   const search = useRef()
@@ -103,7 +104,10 @@ export function Menu({manage, menu, lines, add, edit}) {
         onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{
           if(e.key==='Enter' && items.length===1 && !manage){add(items[0]);search.current.select()}
         }}/>{!query && <kbd>/</kbd>}</div>
-      {manage && <button className="primary" onClick={()=>edit({})}><Plus/>Add Item</button>}
+      {manage && <div className="toolbar-actions">
+        <button className="secondary menu-qr-button" onClick={openQr}><QrCode/>Menu QR</button>
+        <button className="primary" onClick={()=>edit({})}><Plus/>Add Item</button>
+      </div>}
     </div>
     <div className="filters">{filters.map(c=>{
       const Icon = categoryIcons[c]
@@ -127,6 +131,80 @@ export function Menu({manage, menu, lines, add, edit}) {
       </button>
     })}</div>
   </section>
+}
+
+export function CustomerMenu({menu,error,retry}) {
+  const [query,setQuery] = useState('')
+  const [filter,setFilter] = useState('All Items')
+  const filters = ['All Items',...categories.filter(c=>menu?.some(i=>i.category===c))]
+  const active = filters.includes(filter)?filter:'All Items'
+  const items = (menu||[]).filter(i=>(active==='All Items'||active===i.category) && i.name.toLowerCase().includes(query.trim().toLowerCase()))
+  return <>
+    <header className="customer-header"><div className="wrap customer-head"><ShopBrand/></div></header>
+    <main className="wrap customer-menu">
+      <div className="toolbar customer-toolbar">
+        <div><h1>Our Menu</h1><p>Freshly prepared tiffins, dosas and more.</p></div>
+        <label className="search"><Search/><input type="search" placeholder="Search menu..." aria-label="Search menu" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+      </div>
+      {menu && <div className="filters">{filters.map(c=>{
+        const Icon = categoryIcons[c]
+        return <button key={c} aria-pressed={active===c} onClick={()=>setFilter(c)}><Icon/>{c}</button>
+      })}</div>}
+      {error && <div className="customer-error"><p>{error}</p><button className="secondary" onClick={retry}>Retry</button></div>}
+      {!menu && !error && <div className="loading">Loading menu…</div>}
+      {menu && items.length===0 && <div className="empty"><Search/><h3>{menu.length?'No matching items':'Menu is being updated'}</h3></div>}
+      {menu && items.length>0 && <div className="food-grid customer-food-grid">{items.map(item=>{
+        const price = item.fullPieces ? 'From '+money(Math.min(item.price,item.halfPrice)) : money(item.price)
+        return <article className="food customer-food" key={item.id}>
+          <Picture item={item}/>
+          <span className="description"><strong>{item.name}</strong><small>{item.category}</small>{item.fullPieces ? <span className="customer-plate-prices"><b>Full {money(item.price)}</b><b>Half {money(item.halfPrice)}</b></span> : <b>{price}</b>}</span>
+        </article>
+      })}</div>}
+      <p className="customer-updated">Prices and availability are from our current menu.</p>
+    </main>
+  </>
+}
+
+export function MenuQrDialog({close}) {
+  const qrRef = useRef(null)
+  const [copied,setCopied] = useState(false)
+  const base = (import.meta.env.VITE_PUBLIC_MENU_URL || 'https://billng-software-frontend.onrender.com').replace(/\/+$/,'')
+  const url = base+'/#menu'
+  const local = ['localhost','127.0.0.1','0.0.0.0'].includes(new URL(base).hostname)
+  function download() {
+    const svg=qrRef.current?.querySelector('svg')
+    if(!svg)return
+    const copy=svg.cloneNode(true)
+    copy.setAttribute('xmlns','http://www.w3.org/2000/svg')
+    copy.setAttribute('width','1024')
+    copy.setAttribute('height','1024')
+    const file=new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'})
+    const link=document.createElement('a')
+    const objectUrl=URL.createObjectURL(file)
+    link.href=objectUrl
+    link.download='vinayaka-tiffins-menu-qr.svg'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(objectUrl),1000)
+  }
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(()=>setCopied(false),1800)
+    } catch {}
+  }
+  return <Dialog title="Menu QR code" close={close}>
+    <div className="menu-qr-dialog">
+      <p>Customers scan this code to see your current menu.</p>
+      <div className="menu-qr-code" ref={qrRef}><QRCodeSVG value={url} size={252} level="M" title={shopName+' menu'}/></div>
+      <code className="menu-qr-url">{url}</code>
+      {local && <p className="menu-qr-warning">This address only works on this computer. Open Manage Menu from your public website to make a QR customers can scan.</p>}
+    </div>
+    <footer className="menu-qr-actions">
+      <button className="secondary" onClick={copyLink}><Copy/>{copied?'Copied':'Copy link'}</button>
+      <button className="primary" onClick={download}><Download/>Download QR</button>
+    </footer>
+  </Dialog>
 }
 
 function Basket() {

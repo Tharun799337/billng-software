@@ -11,6 +11,7 @@ import {shopName} from '../shared/brand.js'
 const pool = database()
 const port = Number(process.env.PORT || 3000)
 const hostBind = process.env.HOST || '0.0.0.0'
+const address = 'http://127.0.0.1:' + port + '/'
 const allowedOrigins = (process.env.ALLOWED_ORIGIN || 'https://billng-software-frontend.onrender.com').split(',').map(s => s.trim()).filter(Boolean)
 const allowedHosts = ['localhost:' + port, '127.0.0.1:' + port]
 if (process.env.RENDER_EXTERNAL_HOSTNAME) allowedHosts.push(process.env.RENDER_EXTERNAL_HOSTNAME)
